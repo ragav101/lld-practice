@@ -44,8 +44,8 @@ public class PaymentProcessingExercise {
 
     // TODO: Change PaymentProcessor to depend on PaymentMethod instead of a String.
     static class PaymentProcessor {
-        void process(PaymentMethod type, double amount) {
-            type.pay(amount);
+        void process(PaymentMethod paymentMethod, double amount) {
+            paymentMethod.pay(amount);
         }
     }
 
