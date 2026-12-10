@@ -14,13 +14,8 @@ package com.lld.solid.srp.exercise;
 public class UserRegistrationExercise {
 
     // TODO: Extract validation into a UserValidator class.
-    // TODO: Extract password hashing into a PasswordEncoder class.
-    // TODO: Extract persistence into a UserRepository class.
-    // TODO: Extract the welcome message into a WelcomeNotifier class.
-    // TODO: Make UserService only coordinate those collaborators.
-    static class UserService {
-
-        void register(String email, String password) {
+    static class UserValidator {
+        public void validateUser(String email, String password) {
             // validation
             if (email == null || !email.contains("@")) {
                 throw new IllegalArgumentException("Invalid email");
@@ -28,15 +23,44 @@ public class UserRegistrationExercise {
             if (password == null || password.length() < 8) {
                 throw new IllegalArgumentException("Password too short");
             }
+        }
+    }
+    // TODO: Extract password hashing into a PasswordEncoder class.
+    static class PasswordEncoder {
 
-            // hashing
-            String hashed = Integer.toHexString(password.hashCode());
+        public String encodePassword(String password) {
+           return Integer.toHexString(password.hashCode());
+        }
+    }
+    // TODO: Extract persistence into a UserRepository class.
+    static class UserRepository {
 
-            // persistence
+        public void saveUser(String email, String hashed) {
             System.out.println("INSERT INTO users(email, password) VALUES ('" + email + "', '" + hashed + "')");
+        }
+    }
 
-            // notification
+    // TODO: Extract the welcome message into a WelcomeNotifier class.
+    static class WelcomeNotifier {
+
+        public void sendWelcomeEmail(String email) {
             System.out.println("Sending welcome email to " + email);
+        }
+    }
+    // TODO: Make UserService only coordinate those collaborators.
+    static class UserService {
+
+        private final UserValidator userValidator = new UserValidator();
+        private final PasswordEncoder passwordEncoder = new PasswordEncoder();
+        private final UserRepository userRepository = new UserRepository();
+        private final WelcomeNotifier welcomeNotifier = new WelcomeNotifier();
+
+        public void register(String email, String password) {
+
+            userValidator.validateUser(email, password);
+            String hashed = passwordEncoder.encodePassword(password);
+            userRepository.saveUser(email, hashed);
+            welcomeNotifier.sendWelcomeEmail(email);
         }
     }
 
