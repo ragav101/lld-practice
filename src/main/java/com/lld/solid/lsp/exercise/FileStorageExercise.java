@@ -15,11 +15,11 @@ import java.util.List;
  */
 public class FileStorageExercise {
 
-    interface uploadableStorage {
+    interface UploadableStorage {
         void upload(String file);
     }
 
-    interface downloadableStorage {
+    interface DownloadableStorage {
         String download(String file);
     }
 
@@ -31,7 +31,7 @@ public class FileStorageExercise {
     // TODO: Make S3Storage implement everything, but ArchiveStorage only what it truly supports.
     // TODO: Change CleanupJob to accept only storages that can delete, with no instanceof checks.
 
-    static class S3Storage implements uploadableStorage, downloadableStorage, DeletableStorage {
+    static class S3Storage implements UploadableStorage, DownloadableStorage, DeletableStorage {
         @Override
         public void delete(String file) {
             System.out.println("Deleted " + file);
@@ -48,7 +48,7 @@ public class FileStorageExercise {
         }
     }
 
-    static class ArchiveStorage implements downloadableStorage, uploadableStorage {
+    static class ArchiveStorage implements DownloadableStorage, UploadableStorage {
 
         @Override
         public String download(String file) {
@@ -70,6 +70,6 @@ public class FileStorageExercise {
     }
 
     public static void main(String[] args) {
-        new CleanupJob().run(List.of(new S3Storage()));  // crashes
+        new CleanupJob().run(List.of(new S3Storage()));  // ArchiveStorage would not compile here, as intended
     }
 }

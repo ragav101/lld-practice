@@ -29,11 +29,11 @@ Or open the project in IntelliJ / VS Code and run any `main()` directly.
 
 ### Module 1: SOLID principles → [`solid/`](src/main/java/com/lld/solid)
 
-- [ ] [SRP: Single Responsibility Principle](src/main/java/com/lld/solid/srp) (invoices, user registration)
-- [ ] [OCP: Open/Closed Principle](src/main/java/com/lld/solid/ocp) (discounts, payments)
-- [ ] [LSP: Liskov Substitution Principle](src/main/java/com/lld/solid/lsp) (refunds, file storage)
-- [ ] [ISP: Interface Segregation Principle](src/main/java/com/lld/solid/isp) (notifications, repositories)
-- [ ] [DIP: Dependency Inversion Principle](src/main/java/com/lld/solid/dip) (orders, payment confirmation)
+- [x] [SRP: Single Responsibility Principle](src/main/java/com/lld/solid/srp) (invoices, user registration)
+- [x] [OCP: Open/Closed Principle](src/main/java/com/lld/solid/ocp) (discounts, payments)
+- [x] [LSP: Liskov Substitution Principle](src/main/java/com/lld/solid/lsp) (refunds, file storage)
+- [x] [ISP: Interface Segregation Principle](src/main/java/com/lld/solid/isp) (notifications, repositories)
+- [x] [DIP: Dependency Inversion Principle](src/main/java/com/lld/solid/dip) (orders, payment confirmation)
 
 ### Module 2: The 8 essential design patterns → [`designpatterns/`](src/main/java/com/lld/designpatterns)
 
