@@ -15,12 +15,33 @@ package com.lld.solid.dip.exercise;
  */
 public class NotificationServiceExercise {
 
-    static class RazorpayClient {
-        String fetchReceipt(String paymentId) { return "Razorpay receipt for " + paymentId; }
+    static class RazorpayClient implements PaymentGateway {
+        @Override
+        public String fetchReceipt(String paymentId) {
+            return "Razorpay receipt for " + paymentId;
+        }
     }
 
-    static class SmtpEmailClient {
-        void send(String to, String body) { System.out.println("SMTP -> " + to + ": " + body); }
+    static class StripeClient implements PaymentGateway {
+        @Override
+        public String fetchReceipt(String paymentId) {
+            return "Stripe receipt for " + paymentId;
+        }
+    }
+
+    static class SmtpEmailClient implements EmailClient {
+        @Override
+        public void send(String to, String body) {
+            System.out.println("SMTP -> " + to + ": " + body);
+        }
+    }
+
+    interface PaymentGateway {
+        String fetchReceipt(String paymentId);
+    }
+
+    interface EmailClient {
+        void send(String to, String body);
     }
 
     // TODO: Introduce a PaymentGateway interface (fetchReceipt) and an EmailClient interface (send).
@@ -28,8 +49,13 @@ public class NotificationServiceExercise {
     // TODO: Inject both into PaymentConfirmationService through its constructor (final fields).
     // TODO: Add a StripeClient and use it from main() without changing the service.
     static class PaymentConfirmationService {
-        private final RazorpayClient gateway = new RazorpayClient();
-        private final SmtpEmailClient emailClient = new SmtpEmailClient();
+        private final PaymentGateway gateway;
+        private final EmailClient emailClient;
+
+        public PaymentConfirmationService(PaymentGateway paymentGateway, EmailClient emailClient) {
+            this.gateway = paymentGateway;
+            this.emailClient = emailClient;
+        }
 
         void confirm(String paymentId, String customerEmail) {
             String receipt = gateway.fetchReceipt(paymentId);
@@ -38,6 +64,7 @@ public class NotificationServiceExercise {
     }
 
     public static void main(String[] args) {
-        new PaymentConfirmationService().confirm("PAY-42", "carol@example.com");
+        new PaymentConfirmationService(new StripeClient(), new SmtpEmailClient())
+                .confirm("PAY-42", "carol@example.com");
     }
 }
