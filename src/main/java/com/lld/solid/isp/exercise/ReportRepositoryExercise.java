@@ -20,31 +20,77 @@ public class ReportRepositoryExercise {
     // TODO: Make PrimaryOrderRepository implement the ones it supports.
     // TODO: Make AnalyticsReadReplica implement only the read and analytics ones, with no throwing stubs.
     // TODO: Make DashboardService depend only on the analytics interface.
-    interface OrderRepository {
+    interface OrderWriter {
         void save(String orderId);
         void delete(String orderId);
+    }
+
+    interface OrderReader {
         String findById(String orderId);
+    }
+
+    interface OrderAnalytics {
         double totalRevenue();
         List<String> topProducts();
+    }
+
+    interface OrderExporter {
         String exportCsv();
     }
 
-    static class AnalyticsReadReplica implements OrderRepository {
-        public void save(String orderId) { throw new UnsupportedOperationException("read-only"); }
-        public void delete(String orderId) { throw new UnsupportedOperationException("read-only"); }
-        public String findById(String orderId) { return "order-" + orderId; }
-        public double totalRevenue() { return 125_000.0; }
-        public List<String> topProducts() { return List.of("Laptop", "Phone"); }
-        public String exportCsv() { throw new UnsupportedOperationException("not supported"); }
+    static class PrimaryOrderRepository implements OrderWriter, OrderReader, OrderAnalytics, OrderExporter {
+
+        @Override
+        public double totalRevenue() {
+            return 125_000.0;
+        }
+
+        @Override
+        public List<String> topProducts() {
+            return List.of("Laptop", "Phone");
+        }
+
+        @Override
+        public String findById(String orderId) {
+            return "order-" + orderId;
+        }
+
+        @Override
+        public String exportCsv() {
+                return "orderId,status\n101,COMPLETED";
+        }
+
+        @Override
+        public void save(String orderId) {}
+
+        @Override
+        public void delete(String orderId) {}
+    }
+
+    static class AnalyticsReadReplica implements OrderReader, OrderAnalytics {
+        public String findById(String orderId) {
+            return "order-" + orderId;
+        }
+
+        public double totalRevenue() {
+            return 125_000.0;
+        }
+
+        public List<String> topProducts() {
+            return List.of("Laptop", "Phone");
+        }
     }
 
     static class DashboardService {
-        private final OrderRepository repository;
-        DashboardService(OrderRepository repository) { this.repository = repository; }
+        private final OrderAnalytics orderAnalytics;
+        DashboardService(OrderAnalytics orderAnalytics)
+        {
+            this.orderAnalytics = orderAnalytics;
+        }
 
         void render() {
-            System.out.println("Revenue: " + repository.totalRevenue());
-            System.out.println("Top: " + repository.topProducts());
+            System.out.println("Revenue: " + orderAnalytics.totalRevenue());
+            System.out.println("Top: " + orderAnalytics.topProducts());
         }
     }
 
