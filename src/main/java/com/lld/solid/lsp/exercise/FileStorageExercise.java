@@ -15,33 +15,61 @@ import java.util.List;
  */
 public class FileStorageExercise {
 
+    interface uploadableStorage {
+        void upload(String file);
+    }
+
+    interface downloadableStorage {
+        String download(String file);
+    }
+
+    interface DeletableStorage {
+        void delete(String file);
+    }
+
     // TODO: Split FileStorage into smaller abstractions (e.g. ReadableStorage / WritableStorage / DeletableStorage).
     // TODO: Make S3Storage implement everything, but ArchiveStorage only what it truly supports.
     // TODO: Change CleanupJob to accept only storages that can delete, with no instanceof checks.
-    static class FileStorage {
-        void upload(String file) { System.out.println("Uploaded " + file); }
-        String download(String file) { return "content-of-" + file; }
-        void delete(String file) { System.out.println("Deleted " + file); }
+
+    static class S3Storage implements uploadableStorage, downloadableStorage, DeletableStorage {
+        @Override
+        public void delete(String file) {
+            System.out.println("Deleted " + file);
+        }
+
+        @Override
+        public void upload(String file) {
+            System.out.println("Uploaded " + file);
+        }
+
+        @Override
+        public String download(String file) {
+            return "content-of-" + file;
+        }
     }
 
-    static class S3Storage extends FileStorage { }
+    static class ArchiveStorage implements downloadableStorage, uploadableStorage {
 
-    static class ArchiveStorage extends FileStorage {
         @Override
-        void delete(String file) {
-            throw new UnsupportedOperationException("Archive is write-once, cannot delete");
+        public String download(String file) {
+            return "content-of-" + file;
+        }
+
+        @Override
+        public void upload(String file) {
+            System.out.println("Uploaded " + file);
         }
     }
 
     static class CleanupJob {
-        void run(List<FileStorage> storages) {
-            for (FileStorage storage : storages) {
+        void run(List<DeletableStorage> storages) {
+            for (DeletableStorage storage : storages) {
                 storage.delete("tmp-report.csv");
             }
         }
     }
 
     public static void main(String[] args) {
-        new CleanupJob().run(List.of(new S3Storage(), new ArchiveStorage()));  // crashes
+        new CleanupJob().run(List.of(new S3Storage()));  // crashes
     }
 }
